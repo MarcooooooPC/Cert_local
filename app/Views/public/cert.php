@@ -3,7 +3,7 @@
 $A = h($root . 'assets/');
 ?><!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark"><script src="<?= $A ?>js/theme.js"></script>
+<meta name="color-scheme" content="light dark"><script src="<?= $A . h(asset_v('js/theme.js')) ?>"></script>
 <meta name="robots" content="noindex,nofollow">
 <title>Verificación de certificado · <?= h($site) ?></title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="<?= h($site) ?>">
@@ -13,7 +13,7 @@ $A = h($root . 'assets/');
 <?php if ($ogImg): ?><meta property="og:image" content="<?= h($ogImg) ?>"><meta property="og:image:alt" content="<?= h($ogTitle . ' · ' . $site) ?>"><?php if ($ogSize): ?><meta property="og:image:width" content="<?= (int)$ogSize[0] ?>"><meta property="og:image:height" content="<?= (int)$ogSize[1] ?>"><meta property="og:image:type" content="<?= h($ogSize['mime']) ?>"><?php endif; ?><?php endif; ?>
 <meta name="twitter:card" content="<?= $ogImg ? 'summary_large_image' : 'summary' ?>"><meta name="twitter:title" content="<?= h($ogTitle) ?>"><meta name="twitter:description" content="<?= h($ogDesc) ?>"><?php if ($ogImg): ?><meta name="twitter:image" content="<?= h($ogImg) ?>"><?php endif; ?>
 <?php if ($icon): ?><link rel="icon" href="<?= h($root) ?>uploads/templates/<?= h($icon) ?>"><?php endif; ?>
-<link rel="stylesheet" href="<?= $A ?>css/fonts.css"><link rel="stylesheet" href="<?= $A ?>css/public.css"><link rel="stylesheet" href="<?= $A ?>css/home.css">
+<link rel="stylesheet" href="<?= $A . h(asset_v('css/fonts.css')) ?>"><link rel="stylesheet" href="<?= $A . h(asset_v('css/public.css')) ?>"><link rel="stylesheet" href="<?= $A . h(asset_v('css/home.css')) ?>">
 </head>
 <body class="portal" data-code="<?= $state === 'valid' || $state === 'revoked' ? h($code) : '' ?>" data-root="<?= h($root) ?>" data-url="<?= h($url) ?>">
 <header class="top">
@@ -96,9 +96,9 @@ $A = h($root . 'assets/');
 <?php endif; ?>
 <footer class="foot"><?= h($site) ?> · Portal de verificación de certificados</footer>
 <?php if ($state === 'valid' || $state === 'revoked'): ?>
-<script src="<?= $A ?>vendor/qrcode/qrcode.js"></script>
-<script src="<?= $A ?>js/render.js"></script>
-<script src="<?= $A ?>js/certpdf.js"></script>
-<script src="<?= $A ?>js/cert-public.js"></script>
+<script src="<?= $A . h(asset_v('vendor/qrcode/qrcode.js')) ?>"></script>
+<script src="<?= $A . h(asset_v('js/render.js')) ?>"></script>
+<script src="<?= $A . h(asset_v('js/certpdf.js')) ?>"></script>
+<script src="<?= $A . h(asset_v('js/cert-public.js')) ?>"></script>
 <?php endif; ?>
 </body></html>
