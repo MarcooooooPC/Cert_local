@@ -1,0 +1,265 @@
+/* Portal público: portada (body.home) y página del certificado /c/CODIGO (body.portal). No toca el panel. */
+:is(.home,.portal){
+  --h-accent:light-dark(#4F46E5,#818CF8);
+  --h-accent-dark:light-dark(#4338CA,#A5B4FC);
+  --h-accent-soft:light-dark(#EEF2FF,#1E1B4B);
+  --h-on-accent:light-dark(#ffffff,#0B1020);
+  --h-bg:light-dark(#F5F7FA,#0D1019);
+  --h-card:light-dark(#ffffff,#161A2B);
+  --h-line:light-dark(#D7DEE8,#2A3047);
+  --h-ink:light-dark(#1F2937,#E5E9F2);
+  --h-soft:light-dark(#5B6B80,#9AA6BD);
+  --paper:var(--h-card);--field:var(--h-card);--surface:var(--h-bg);--line:var(--h-line);--line-strong:var(--h-line);--ink:var(--h-ink);--ink-soft:var(--h-soft);
+  --md-sys-color-surface-container-high:light-dark(#EEF1F6,#1E2336);
+  --petrol:var(--h-accent);--petrol-dark:var(--h-accent-dark);--petrol-light:var(--h-accent-soft);--on-petrol:var(--h-on-accent);
+  background:var(--h-bg);
+  color:var(--h-ink);
+  font-family:'Poppins',system-ui,sans-serif;
+}
+@supports not (color:light-dark(#000,#fff)){
+  :is(.home,.portal){--md-sys-color-surface-container-high:#EEF1F6;--h-accent:#4F46E5;--h-accent-dark:#4338CA;--h-accent-soft:#EEF2FF;--h-on-accent:#fff;--h-bg:#F5F7FA;--h-card:#fff;--h-line:#D7DEE8;--h-ink:#1F2937;--h-soft:#5B6B80} 
+}
+:where(.home) :is(h1,h2,h3,p){margin:0}
+.home :is(button,input){font-family:inherit}
+body.portal *{font-family:inherit} /* public.css fija -apple-system en varios elementos */
+.home svg{flex:none}
+
+/* Barra superior fija: sigue al desplazarse; arriba se funde con el hero */
+.h-bar{
+  position:sticky;inset-block-start:0;z-index:10;
+  padding:14px clamp(16px,4vw,32px);
+  background:#0B1020;
+  border-block-end:1px solid rgba(255,255,255,.06);
+}
+
+/* Hero oscuro (igual en ambos temas) */
+.h-hero{
+  background:linear-gradient(180deg,#0B1020 0%,#161B33 100%);
+  color:#fff;
+  padding:0 clamp(16px,4vw,32px) 72px;
+}
+.h-nav{
+  max-inline-size:1140px;margin:0 auto;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;
+}
+.h-brand{display:flex;align-items:center;gap:10px;color:#fff;font-size:18px;font-weight:600}
+.h-brand:hover{color:#fff;text-decoration:none;opacity:.85}
+.h-brand .mark{inline-size:32px;block-size:32px;border-radius:9px;background:rgba(129,140,248,.18);color:#A5B4FC}
+.h-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.h-links a{color:#CBD5E1;font-size:14px}
+.h-links a:hover{color:#fff;text-decoration:none}
+.h-links .h-demo{padding:8px 18px;border-radius:8px;background:#4F46E5;color:#fff;font-size:13px;font-weight:600}
+.h-links .h-demo:hover{background:#4338CA;color:#fff}
+.home #theme-toggle{background:transparent;border-color:rgba(255,255,255,.2);color:#CBD5E1;box-shadow:none}
+.home #theme-toggle:hover{background:rgba(255,255,255,.08);color:#fff;transform:none}
+
+.h-intro{max-inline-size:720px;margin:0 auto;padding-block-start:56px;text-align:center}
+.h-tag{
+  display:inline-flex;align-items:center;gap:6px;margin-block-end:18px;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(129,140,248,.12);border:1px solid rgba(129,140,248,.3);
+  color:#C7D2FE;font-size:12px;font-weight:500;
+}
+.h-tag svg{inline-size:13px;block-size:13px;color:#A5B4FC}
+.h-intro h1{font-size:clamp(28px,5vw,40px);font-weight:600;line-height:1.25;letter-spacing:-.01em;text-wrap:balance;margin-block-end:14px}
+.h-lead{color:#A9B6CC;font-size:16px;font-weight:300;line-height:1.6;text-wrap:pretty}
+
+.h-search{
+  max-inline-size:556px;margin:36px auto 0;padding:28px;
+  background:var(--h-card);color:var(--h-ink);
+  border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35);
+  scroll-margin-top:24px;
+}
+.h-search label{display:block;margin-block-end:8px;font-size:13px;font-weight:500;color:var(--h-soft)}
+.h-in{display:flex;gap:10px}
+.h-in input{flex:1;min-inline-size:0;border:1.5px solid var(--h-line);border-radius:8px;background:var(--h-card);font-family:inherit}
+.h-in input::placeholder{color:var(--h-soft);letter-spacing:.04em}
+.h-in button{border-radius:8px;padding:0 24px}
+.h-hint{display:flex;align-items:center;gap:8px;margin-block-start:14px;font-size:13px;font-weight:300;color:var(--h-soft)}
+
+/* Barra de garantías: se monta sobre el borde del hero */
+.h-trust{
+  list-style:none;margin:-30px auto 0;padding:20px 32px;
+  max-inline-size:1076px;inline-size:calc(100% - 2*clamp(16px,4vw,32px));
+  display:flex;flex-wrap:wrap;justify-content:center;gap:12px 44px;
+  background:var(--h-card);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.08);
+  position:relative;
+}
+.h-trust li{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500}
+.h-trust svg{color:var(--h-accent);inline-size:17px;block-size:17px}
+
+/* Secciones */
+.h-sec{padding:72px clamp(16px,4vw,32px) 0;max-inline-size:1140px;margin:0 auto}
+.h-sec h2{text-align:center;font-size:clamp(22px,3vw,26px);font-weight:600;text-wrap:balance;margin-block-end:40px}
+.h-sub{text-align:center;color:var(--h-soft);margin:-30px 0 36px}
+.h-sec h3{font-size:16px;font-weight:600;margin-block-end:8px}
+.h-sec p{color:var(--h-soft);font-size:14px;font-weight:300;line-height:1.6}
+
+.h-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;counter-reset:paso}
+.h-steps li{text-align:center;counter-increment:paso}
+.h-steps li::before{
+  content:counter(paso);display:grid;place-items:center;margin:0 auto 16px;
+  inline-size:44px;block-size:44px;border-radius:50%;
+  background:var(--h-accent-soft);color:var(--h-accent);font-weight:600;font-size:17px;
+}
+
+.h-feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.h-feats article{padding:24px;background:var(--h-card);border:1px solid var(--h-line);border-radius:12px}
+.h-feats h3{font-size:14px;margin-block-end:6px}
+.h-ico{display:grid;place-items:center;inline-size:40px;block-size:40px;margin-block-end:14px;border-radius:10px;background:var(--h-accent-soft);color:var(--h-accent)}
+
+.h-faq{max-inline-size:760px;margin:0 auto;display:grid;gap:12px;scroll-margin-top:24px}
+.h-faq details{background:var(--h-card);border:1px solid var(--h-line);border-radius:12px;padding:0 22px}
+.h-faq summary{
+  list-style:none;display:flex;align-items:center;gap:10px;
+  padding:18px 0;cursor:pointer;font-size:15px;font-weight:600;
+}
+.h-faq summary::-webkit-details-marker{display:none}
+.h-faq summary::before{
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%23000' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  content:"";inline-size:1em;block-size:1em;flex-shrink:0;background:var(--h-accent);
+  -webkit-mask:var(--chev) no-repeat center/contain; /* Safari <15.4 y Chromium <120 (p. ej. Responsively) solo entienden el prefijo */
+  mask:var(--chev) no-repeat center/contain;
+  transform:rotate(-90deg);
+}
+.h-faq details[open]>summary::before{transform:none}
+.h-faq details p{padding:0 0 18px calc(1em + 10px)}
+.h-faq details::details-content{interpolate-size:allow-keywords;overflow:clip;contain:layout}
+.h-faq details:not([open])::details-content{block-size:0}
+@media (prefers-reduced-motion:no-preference){
+  .h-faq summary::before{transition:transform .2s}
+  .h-faq details::details-content{transition:block-size .3s ease-in-out,content-visibility .3s,display .3s;transition-behavior:allow-discrete}
+}
+
+.h-foot{
+  margin-block-start:80px;padding:40px clamp(16px,4vw,32px);
+  background:#0B1020;color:#8694AC;text-align:center;font-size:13px;font-weight:300;
+  display:grid;gap:14px;
+}
+.h-foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px}
+.h-foot a{color:#8694AC}
+.h-foot a:hover{color:#fff;text-decoration:none}
+
+@media (max-width:640px){
+  .h-intro{padding-block-start:40px}
+  .h-in{flex-direction:column}
+  .h-search{padding:22px}
+  .h-trust{flex-direction:column;align-items:flex-start;gap:12px;padding:20px 24px}
+}
+
+/* Enlaces del menú (#verificar, #faq): desplazamiento suave; el margen deja ver la tarjeta completa al llegar. */
+@media (prefers-reduced-motion:no-preference){
+  :root:has(body.home){scroll-behavior:smooth}
+}
+#verificar{scroll-margin-top:110px}
+#faq{scroll-margin-top:80px} /* deja ver el título bajo la barra fija */
+
+.h-sm{display:none}
+/* Celular (portada): barra en una línea, hero más compacto */
+@media (max-width:640px){
+  .h-bar{padding:10px 14px}
+  .h-nav{flex-wrap:nowrap;gap:10px}
+  .h-brand{min-inline-size:0;font-size:16px}
+  .h-brand .mark{inline-size:30px;block-size:30px}
+  .h-brand{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .h-links{flex-wrap:nowrap;gap:12px;flex:none}
+  .h-links a{font-size:13px}
+  .h-links .h-demo{padding:7px 12px}
+  .home #theme-toggle{inline-size:36px;block-size:36px}
+  .h-lg{display:none}
+  .h-sm{display:inline}
+  .h-intro{padding-block-start:28px}
+  .h-tag{font-size:11px;margin-block-end:14px}
+  .h-intro h1{font-size:26px;margin-block-end:10px}
+  .h-lead{font-size:14.5px}
+  .h-search{margin-block-start:24px}
+  .h-hero{padding-block-end:56px}
+  .h-sec{padding-block-start:52px}
+  .h-sec h2{margin-block-end:28px}
+}
+
+/* ==== Página del certificado (/c/CODIGO, body.portal) ==== */
+/* Cabecera y pie oscuros como el hero y el pie de la portada */
+.portal .top{background:#0B1020;border-block-end:0;box-shadow:none;color:#fff}
+.portal .logo,.portal .logo:hover{color:#fff}
+.portal .top .mark{background:rgba(129,140,248,.18);color:#A5B4FC}
+.portal #theme-toggle{background:transparent;border-color:rgba(255,255,255,.2);color:#CBD5E1}
+.portal #theme-toggle:hover{background:rgba(255,255,255,.08);color:#fff}
+.portal .foot{padding:20px 16px;background:#0B1020;border-block-start:0;color:#8694AC;font-weight:300}
+.portal .search :is(input,button){border-radius:8px} /* mismas esquinas que el buscador de la portada */
+
+/* Escritorio: certificado y panel más grandes; cabecera + certificado + pie caben en una pantalla */
+@media (min-width:1025px){
+  .portal .cert{grid-template-columns:minmax(0,1fr) 480px;max-inline-size:1760px;padding-block-end:28px}
+  .portal #cv{max-block-size:calc(100dvh - 280px)}
+}
+
+/* Tarjeta de verificación. Franja de estado con sombra interior: respeta las esquinas redondeadas. */
+.verif{--st:var(--green);box-shadow:inset 0 5px 0 var(--st),var(--shadow-card);border-radius:12px;padding:33px 28px 28px;gap:20px}
+.verif:has(.verif-seal[data-st="revoked"],.verif-seal[data-st="nf"]){--st:var(--red)}
+.verif-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.verif-seal{display:flex;align-items:center;gap:10px;margin:0;color:var(--st);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.verif-share{inline-size:40px;block-size:40px;min-block-size:0;padding:0;border-radius:50%;flex:none;background:transparent;color:var(--petrol);border:1.5px solid var(--line);box-shadow:none}
+.verif-share:hover{background:var(--petrol-light);border-color:var(--petrol);color:var(--petrol);transform:none;box-shadow:none}
+
+/* Empresa emisora: logo, nombre y enlace a su web */
+.verif-issuer{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:600}
+.verif-issuer .mark{inline-size:32px;block-size:32px;border-radius:8px;background:var(--petrol-light);color:var(--petrol)}
+.verif-issuer .mark:has(img){background:#fff;padding:3px} /* logos pensados para fondo claro */
+.verif-iname{flex:1;min-inline-size:0;overflow-wrap:anywhere}
+.verif-lbl{display:block;font-size:11.5px;font-weight:400;color:var(--ink-soft);line-height:1.3}
+.verif-ext{color:var(--ink-soft);flex:none}
+a.verif-issuer:hover{border-color:var(--petrol);color:var(--ink);text-decoration:none}
+a.verif-issuer:hover .verif-ext{color:var(--petrol)}
+
+/* Datos: titular y curso a lo ancho (textos largos); horas, documento y fecha en dos columnas */
+.verif dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.verif dt{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400}
+.verif dd{margin-block-start:2px;font-size:14.5px;font-weight:500;overflow-wrap:anywhere}
+.verif [data-k="nombre"],.verif [data-k="curso"]{grid-column:1/-1}
+.verif [data-k="nombre"] dd{font-size:17px;font-weight:600}
+
+/* Pie: código arriba; Descargar y Verificar otro ocupan el ancho a partes iguales */
+.verif-foot{display:flex;flex-direction:column;gap:14px;padding-block-start:18px;border-block-start:1px solid var(--line)}
+.verif-meta{margin:0;font-size:12px;color:var(--ink-soft)}
+.verif-meta code{padding:0;background:none;color:inherit;font:inherit;letter-spacing:0}
+.verif-acts{display:flex;gap:10px}
+.verif-acts :is(button,.btn){flex:1 1 0;min-inline-size:0;block-size:42px;min-block-size:0;padding:0 16px;border-radius:7px;font-size:13px;box-shadow:none}
+.verif-acts :is(button,.btn):hover{transform:none;box-shadow:none}
+.verif-pdf{background:transparent;color:var(--petrol);border:1.5px solid var(--petrol)}
+.verif-pdf:hover{background:var(--petrol-light);color:var(--petrol)}
+.verif-otro{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line)}
+.verif-otro:hover{background:var(--surface);color:var(--ink)}
+
+/* Modal de compartir */
+.share-dlg{inline-size:min(420px,calc(100% - 32px));padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.share-dlg:modal{overscroll-behavior:contain}
+.share-dlg::backdrop{background:rgba(11,16,32,.55);overflow:hidden;overscroll-behavior:contain}
+.share-dlg h1{margin:0 0 22px;font-size:18px;font-weight:600;text-align:center}
+.share-dlg .rail{grid-template-columns:repeat(3,1fr)}
+.share-dlg form{margin-block-start:22px;display:flex;justify-content:center}
+.share-close{min-block-size:38px;padding:0 20px;border-radius:7px;background:transparent;color:var(--ink-soft);border:1.5px solid var(--line);box-shadow:none;font-size:13px}
+.share-close:hover{background:var(--surface);color:var(--ink);transform:none;box-shadow:none}
+
+/* Celular: certificado arriba y tarjeta compacta, para ver ambos en una pantalla */
+@media (max-width:760px){
+  .portal .top{min-block-size:56px;padding-block:8px}
+  .portal .cert{gap:14px;padding:14px 12px 24px;align-content:start} /* sin align-content las filas reparten el alto sobrante */
+  .portal .frame{position:relative;padding:8px;border-radius:14px}
+  .portal #cv{border-radius:8px}
+  .portal .zoom{position:absolute;inset-block:12px auto;inset-inline-end:12px;margin:0} /* arriba: abajo tapaba el código del QR */
+  .portal .zoom .ri{inline-size:32px;block-size:32px;background:color-mix(in oklab,var(--paper) 85%,transparent)}
+  .portal .zoom .ri svg{inline-size:18px;block-size:18px}
+  .portal .foot{font-size:12px}
+  .verif{padding:19px 16px 16px;gap:12px}
+  .verif-seal{font-size:14px}
+  .verif-share{inline-size:36px;block-size:36px}
+  .verif-issuer{padding:6px 10px;gap:10px;font-size:14.5px}
+  .verif-issuer .mark{inline-size:28px;block-size:28px}
+  .verif dl{gap:10px 16px}
+  .verif dd{font-size:14px}
+  .verif [data-k="nombre"] dd{font-size:15.5px}
+  .verif-foot{gap:10px;padding-block-start:12px}
+  .verif-meta{font-size:11px}
+  .verif-acts :is(button,.btn){block-size:40px}
+}

@@ -11,7 +11,11 @@
     return { http: r.status, j };
   }
 
-  function sello(cls, txt) { const s = $('#seal'); s.className = 'seal ' + cls; s.textContent = txt; }
+  function sello(cls, txt) {
+    const s = $('#seal');
+    if (s.classList.contains('verif-seal')) { s.dataset.st = cls; s.querySelector('span').textContent = txt; } // tarjeta lateral: conserva el icono
+    else { s.className = 'seal ' + cls; s.textContent = txt; }
+  }
 
   async function mostrar(res) {
     if (res.http === 429) { $('#checked').textContent = 'Demasiadas consultas. Espera un minuto.'; return; }
@@ -22,7 +26,13 @@
     else {
       if (!$('#view')) { location.reload(); return; } // la página se cargó como revocada y ahora es válida
       sello('valid', 'Certificado válido');
-      const v = data.vars; $('#ctitle').textContent = v.curso || 'Certificado';
+      const v = data.vars;
+      // Solo los datos que imprime el certificado (la API no envía los demás).
+      for (const row of document.querySelectorAll('#datos [data-k]')) {
+        const val = row.dataset.k === 'horas' && v.horas ? v.horas + ' horas' : v[row.dataset.k];
+        row.querySelector('dd').textContent = val || ''; row.hidden = !val;
+      }
+      $('#consultado').textContent = ' · Consultado el ' + new Date().toLocaleString('es-PE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       if (data.template) try {
         const p = await CertPdf.prepare({ template: data.template, base_url: data.base_url }, root);
         const [t, ...extra] = [$('#cv'), ...$('#view').querySelectorAll('canvas.cv-page')];
@@ -45,7 +55,7 @@
     $('#checked').textContent = ''; // válido: el sello ya lo dice; #checked queda solo para avisos
   }
 
-  function ocultar() { for (const s of ['#view', '#pdf', '#zoom', '#share']) { const e = $(s); if (e) e.hidden = true; } }
+  function ocultar() { for (const s of ['#view', '#pdf', '#zoom', '#share-btn', '#datos']) { const e = $(s); if (e) e.hidden = true; } }
 
   $('#verify')?.addEventListener('click', async e => {
     const btn = e.currentTarget;
@@ -63,11 +73,15 @@
     let ok = false; try { ok = document.execCommand('copy'); } catch { /* nada */ } a.remove(); return ok;
   };
 
-  $('#copy-code')?.addEventListener('click', async () => {
-    const ok = await copiar(b.dataset.code), est = $('#code-st');
-    est.textContent = ok ? 'Copiado' : 'Selecciónalo y cópialo';
-    clearTimeout(est._t); est._t = setTimeout(() => { est.textContent = ''; }, 2000);
-  });
+  // Compartir: modal nativo (Esc y la flecha atrás lo cierran; closedby="any" también al tocar fuera).
+  const dlg = $('#share-dlg');
+  $('#share-btn')?.addEventListener('click', () => dlg.showModal());
+  if (dlg && !('closedBy' in HTMLDialogElement.prototype)) { // Safari: cerrar al tocar fuera
+    const fuera = e => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    let pf = false;
+    dlg.addEventListener('pointerdown', e => { pf = fuera(e); });
+    dlg.addEventListener('pointerup', e => { if (pf && fuera(e)) dlg.close(); });
+  }
 
   $('#copy')?.addEventListener('click', async () => {
     const ok = await copiar(b.dataset.url);
