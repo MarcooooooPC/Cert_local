@@ -9,9 +9,9 @@ $ban = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="curr
 $key = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>';
 ?><!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark"><script src="assets/js/theme.js"></script>
+<meta name="color-scheme" content="light dark"><script src="assets/<?= h(asset_v('js/theme.js')) ?>"></script>
 <meta name="robots" content="noindex"><title>Verificar certificado · <?= h($site) ?></title>
-<?php if ($icon): ?><link rel="icon" href="uploads/templates/<?= h($icon) ?>"><?php endif; ?><link rel="stylesheet" href="assets/css/fonts.css"><link rel="stylesheet" href="assets/css/public.css"><link rel="stylesheet" href="assets/css/home.css"></head>
+<?php if ($icon): ?><link rel="icon" href="uploads/templates/<?= h($icon) ?>"><?php endif; ?><link rel="stylesheet" href="assets/<?= h(asset_v('css/fonts.css')) ?>"><link rel="stylesheet" href="assets/<?= h(asset_v('css/public.css')) ?>"><link rel="stylesheet" href="assets/<?= h(asset_v('css/home.css')) ?>"></head>
 <body class="home">
 <header class="h-bar">
   <nav class="h-nav" aria-label="Principal">
@@ -82,4 +82,4 @@ $key = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="curr
   <nav aria-label="Pie de página"><a href="#verificar">Verificar</a><a href="#faq">FAQ</a><a href="<?= h($wsp) ?>" target="_blank" rel="noopener">Agenda una demo</a></nav>
   <p>© <?= date('Y') ?> <?= h($site) ?> · Portal de verificación de certificados</p>
 </footer>
-<script src="assets/js/public.js"></script></body></html>
+<script src="assets/<?= h(asset_v('js/public.js')) ?>"></script></body></html>

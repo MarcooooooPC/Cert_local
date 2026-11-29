@@ -3,6 +3,13 @@
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
+// Ruta de un archivo de assets/ con ?v=fecha de modificación: cada despliegue cambia la URL y ningún navegador
+// ni CDN mezcla el HTML nuevo con CSS/JS antiguos guardados en caché.
+function asset_v(string $rel): string {
+  $f = dirname(APP_DIR) . '/assets/' . $rel;
+  return $rel . (is_file($f) ? '?v=' . filemtime($f) : '');
+}
+
 function now(): string { return date('Y-m-d H:i:s'); }
 
 function is_https(): bool {
