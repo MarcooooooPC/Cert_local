@@ -326,6 +326,11 @@ check('sin notas: emite a todos', call('issue', ['course_id' => $sn], $csrf, $ja
 $pid = $db->query("SELECT id FROM participants WHERE doc_id='80000099'")->fetchColumn();
 call('participant_save', ['id' => $pid, 'course_id' => $e5, 'dni' => '80000099', 'nombre' => 'Sin nota', 'final' => '18'], $csrf, $jar);
 check('emitir solo a participantes elegidos', call('issue', ['course_id' => $e5, 'participant_ids' => [$pid]], $csrf, $jar)[1]['data']['emitidos'] === 1);
+check('emitir con lista vacía no emite a nadie', call('issue', ['course_id' => $e5, 'participant_ids' => []], $csrf, $jar)[1]['data']['emitidos'] === 0);
+[$st, $j] = call('issue_candidates&course_id=' . $e5, null, '', $jar);
+check('issue_candidates: lista de elegibles pendientes', $st === 200 && count($j['data']['items']) === pendientes_emision($db, $db->query('SELECT * FROM courses WHERE id = ' . (int)$e5)->fetch())[0]);
+check('certs_list ya no envía la lista de elegibles', !isset(call('certs_list&course_id=' . $e5, null, '', $jar)[1]['data']['por_emitir_lista']));
+check('issue_candidates sin sesión → 401', call('issue_candidates&course_id=' . $e5, null, '', $jarX)[0] === 401);
 // Diseño congelado al emitir: editar el molde (o cambiar el del curso) no altera los emitidos; los nuevos usan el diseño nuevo
 [, $j] = call('template_save', null, $csrf, $jar, ['name' => 'Congelado', 'fields_json' => json_encode([['type' => 'text', 'x' => 50, 'y' => 40, 'text' => '{nombre}']]), 'image' => up(png("$tmp/cg1.png", 800, 600))]); $tc = $j['data']['id'];
 [, $j] = call('course_save', ['name' => 'Curso congelado', 'cert_type' => 'sin_notas', 'template_id' => $tc] + $b5, $csrf, $jar); $cc = $j['data']['id'];
@@ -437,7 +442,8 @@ check('sin "imprimir nota": nota_final vacía (el campo no se dibuja)', $it['not
 check('export de un solo certificado por código', count($j['data']['items']) <= 1);
 [, $j] = call('certs_export&course_id=' . $e5 . '&codes=' . $ncod[5] . ',NOEXISTE', null, '', $jar);
 check('export de un subconjunto por códigos (ignora los inexistentes)', count($j['data']['items']) <= 1);
-check('muestra de nombres a emitir (tope 8)', count(pendientes_emision($db, ['id' => $e5, 'cert_type' => 'sin_notas'])[2]) <= 8);
+$pend = pendientes_emision($db, ['id' => $e5, 'cert_type' => 'sin_notas']);
+check('lista de elegibles a emitir: cuenta, campos y nota numérica', $pend[0] > 0 && count($pend[2]) === $pend[0] && array_keys($pend[2][0]) === ['id', 'dni', 'nombre', 'nota'] && array_filter($pend[2], fn($x) => !is_int($x['id']) || !is_float($x['nota'] ?? 0.0)) === []);
 check('periodos: mismo día, mismo año, años distintos', periodo_es('2026-03-03', '2026-03-03') === 'El 3 de marzo de 2026' && periodo_es('2026-03-03', '2026-04-21') === 'Del 3 de marzo al 21 de abril de 2026'
   && periodo_es('2025-12-03', '2026-01-21') === 'Del 3 de diciembre de 2025 al 21 de enero de 2026');
 check('certs_list sin sesión → 401', call('certs_list&course_id=1', null, '', $jarX)[0] === 401);

@@ -98,9 +98,9 @@ function emitir_curso(PDO $db, array $c, ?array $ids = null): array {
 function pendientes_emision(PDO $db, array $c): array {
   $s = $db->prepare('SELECT p.* FROM participants p LEFT JOIN certificates x ON x.participant_id = p.id WHERE p.course_id = ? AND x.id IS NULL');
   $s->execute([$c['id']]);
-  $e = 0; $n = 0; $nombres = [];
-  foreach ($s->fetchAll() as $p) { if (puede_emitir($c, $p)) { $e++; if (count($nombres) < 8) $nombres[] = $p['full_name']; } else $n++; }
-  return [$e, $n, $nombres]; // nombres: muestra para la confirmación de emisión
+  $e = 0; $n = 0; $lista = [];
+  foreach ($s->fetchAll() as $p) { if (puede_emitir($c, $p)) { $e++; $lista[] = ['id' => (int)$p['id'], 'dni' => $p['doc_id'], 'nombre' => $p['full_name'], 'nota' => $p['final_grade'] === null ? null : (float)$p['final_grade']]; } else $n++; }
+  return [$e, $n, $lista]; // lista: participantes elegibles, para elegir a quién emitir
 }
 
 // Diseño con el que se emitió el certificado; si es anterior a las versiones y no se congeló, el molde actual del curso.
