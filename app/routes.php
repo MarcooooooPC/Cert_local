@@ -32,6 +32,7 @@ return [
   'participant_delete' => ['ParticipantController', true],
   'issue' => ['CertificateController', true],
   'certs_list' => ['CertificateController', false],
+  'issue_candidates' => ['CertificateController', false],
   'certs_export' => ['CertificateController', false],
   'cert_preview' => ['CertificateController', false],
   'cert_revoke' => ['CertificateController', true],

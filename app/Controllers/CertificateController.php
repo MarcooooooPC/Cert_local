@@ -16,6 +16,13 @@ function action_issue(array $in): void {
   out(emitir_curso(db(), $c, $ids));
 }
 
+// Participantes elegibles que aún no tienen certificado: se piden al abrir el diálogo de emisión, no en cada listado.
+function action_issue_candidates(array $in): void {
+  require_login();
+  $c = curso_o_404(db(), $_GET['course_id'] ?? 0);
+  out(['items' => pendientes_emision(db(), $c)[2]]);
+}
+
 function action_certs_list(array $in): void {
   require_login();
   $c = curso_o_404(db(), $_GET['course_id'] ?? 0);
@@ -28,11 +35,11 @@ function action_certs_list(array $in): void {
   $t = db()->prepare("SELECT COUNT(*) $from"); $t->execute($args);
   $s = db()->prepare("SELECT x.id, x.code, x.status, x.issued_at, x.revoked_at, x.revoked_reason, p.doc_id, p.full_name, p.final_grade $from ORDER BY p.full_name, x.id$lim");
   $s->execute($args);
-  [$pe, $pn, $muestra] = pendientes_emision(db(), $c);
+  [$pe, $pn] = pendientes_emision(db(), $c);
   $r = db()->prepare("SELECT COALESCE(SUM(status = 'valid'),0) AS vigentes, COALESCE(SUM(status = 'revoked'),0) AS revocados FROM certificates WHERE course_id = ?"); $r->execute([$c['id']]);
   $v = db()->prepare("SELECT code FROM certificates WHERE course_id = ? AND status = 'valid'"); $v->execute([$c['id']]);
   $sinOg = count(array_filter($v->fetchAll(PDO::FETCH_COLUMN), fn($code) => !is_file(cert_og_path($code))));
-  out(['items' => $s->fetchAll(), 'total' => (int)$t->fetchColumn(), 'page' => $page, 'per' => $per, 'por_emitir' => $pe, 'por_emitir_muestra' => $muestra, 'resumen' => array_map('intval', $r->fetch()), 'no_elegibles' => $pn, 'tiene_molde' => (bool)$c['template_id'], 'base_url' => base_url(), 'sin_vista' => $sinOg]);
+  out(['items' => $s->fetchAll(), 'total' => (int)$t->fetchColumn(), 'page' => $page, 'per' => $per, 'por_emitir' => $pe, 'resumen' => array_map('intval', $r->fetch()), 'no_elegibles' => $pn, 'tiene_molde' => (bool)$c['template_id'], 'base_url' => base_url(), 'sin_vista' => $sinOg]);
 }
 
 function action_certs_export(array $in): void {

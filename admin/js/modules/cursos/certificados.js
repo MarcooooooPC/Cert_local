@@ -35,6 +35,37 @@ async function vistasCompartir(id, codes) {
   return [ok, items.length];
 }
 const avisoVistas = ([ok, n]) => n && toast(ok === n ? `Vistas previas para compartir listas: ${ok}.` : `Vistas previas: ${ok} de ${n}; el resto falló. Usa «Generar vistas previas» para reintentar.`, ok !== n);
+// Diálogo de emisión: devuelve los ids marcados, o null si se cancela.
+async function dialogoEmitir(lista) {
+  const conNota = lista.some(p => p.nota != null), POR = 25;
+  let ids = new Set(lista.map(p => p.id)), ver = POR, q = '';
+  const filtrada = () => { const t = q.trim().toLowerCase(); return lista.filter(p => !t || p.nombre.toLowerCase().includes(t) || p.dni.toLowerCase().includes(t)); };
+  const pintar = () => {
+    const f = filtrada(), v = f.slice(0, ver);
+    $('#em-cuerpo').innerHTML = v.map(p => `<tr><td><input type="checkbox" value="${p.id}" aria-label="Emitir a ${esc(p.nombre)}" ${ids.has(p.id) ? 'checked' : ''}></td>
+      <td>${esc(p.nombre)}</td><td class="num">${esc(p.dni)}</td>${conNota ? `<td class="num">${p.nota == null ? '—' : esc(String(p.nota))}</td>` : ''}</tr>`).join('')
+      || `<tr><td colspan="${conNota ? 4 : 3}" class="em-vacio">Ningún participante coincide.</td></tr>`;
+    const mas = f.length - v.length;
+    $('#em-mas').hidden = mas <= 0; $('#em-mas').textContent = `Mostrar ${Math.min(POR, mas)} más (quedan ${mas})`;
+    const todos = $('#em-todos'); todos.checked = ids.size === lista.length; todos.indeterminate = ids.size > 0 && ids.size < lista.length;
+    $('#em-n').textContent = `${ids.size} de ${lista.length} seleccionados`;
+    const b = $('#dlg-ok'); b.textContent = `Emitir ${ids.size}`; b.disabled = !ids.size;
+  };
+  if (!await ask('Emitir certificados', `<p>Marca a quienes recibirán certificado. ${lista.length} cumplen las condiciones.</p>
+    <input type="search" id="em-q" placeholder="Buscar por nombre o DNI" aria-label="Buscar participante">
+    <div class="em-tabla"><table><thead><tr><th><input type="checkbox" id="em-todos" aria-label="Seleccionar todos"></th><th>Participante</th><th class="num">DNI</th>${conNota ? '<th class="num">Nota</th>' : ''}</tr></thead>
+      <tbody id="em-cuerpo"></tbody></table></div>
+    <div class="em-pie"><span id="em-n"></span><button type="button" class="sec" id="em-mas">Mostrar más</button></div>`, () => {
+    $('#em-q').oninput = e => { q = e.target.value; ver = POR; pintar(); };
+    $('#em-q').onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); }; // Enter enviaría el formulario con «Cancelar» y cerraría el diálogo
+    $('#em-cuerpo').onchange = e => { const i = +e.target.value; e.target.checked ? ids.add(i) : ids.delete(i); pintar(); };
+    $('#em-todos').onchange = e => { ids = new Set(e.target.checked ? lista.map(p => p.id) : []); pintar(); };
+    $('#em-mas').onclick = () => { ver += POR; pintar(); };
+    pintar();
+  }, 'Emitir')) return null;
+  return [...ids];
+}
+
 export async function certsView(id, page = 1, q = '', filter = '', aviso = 0) {
   const [c, d] = await Promise.all([api('course_get&id=' + id), api(`certs_list&course_id=${id}&page=${page}&q=${encodeURIComponent(q)}&filter=${encodeURIComponent(filter)}`)]);
   fijar(`cursos/${id}/cert`, { p: page, q, f: filter });
@@ -231,10 +262,12 @@ export async function certsView(id, page = 1, q = '', filter = '', aviso = 0) {
   pagerBind(d, n => certsView(id, n, q, filter));
 
   $('#emit').onclick = async () => {
-    const mas = d.por_emitir - d.por_emitir_muestra.length;
-    if (!await ask('Emitir certificados', `<p>Se emitirán <strong>${d.por_emitir}</strong> certificados a los participantes que cumplen las condiciones, entre ellos:</p>
-      <ul>${d.por_emitir_muestra.map(n => `<li>${esc(n)}</li>`).join('')}${mas > 0 ? `<li>y ${mas} más</li>` : ''}</ul>`, null, `Emitir ${d.por_emitir}`)) return;
-    try { const r = await api('issue', { course_id: id }); await certsView(id, 1, '', '', r.emitidos); if (r.emitidos) { avisoVistas(await vistasCompartir(id)); certsView(id, 1, '', '', r.emitidos); } } catch (x) { toast(x.message, true); }
+    try {
+      const ids = await dialogoEmitir((await api('issue_candidates&course_id=' + id)).items);
+      if (!ids) return;
+      const r = await api('issue', { course_id: id, participant_ids: ids });
+      await certsView(id, 1, '', '', r.emitidos); if (r.emitidos) { avisoVistas(await vistasCompartir(id)); certsView(id, 1, '', '', r.emitidos); }
+    } catch (x) { toast(x.message, true); }
   };
 
   // Sin HTTPS navigator.clipboard no existe: respaldo con textarea + execCommand.
