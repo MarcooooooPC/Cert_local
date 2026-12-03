@@ -39,7 +39,7 @@
 - **Regla de elegibilidad aislada** en `puede_emitir()` ([app/Models/certificates.php](app/Models/certificates.php)): hoy solo aprobados (o todos si es sin notas). **Pendiente de definir por el cliente** qué pasa con los desaprobados.
 - **Emitir exige molde asignado** al curso (si no, error claro).
 - **Variables** (`cert_vars`): `periodo` se redacta según el caso ("El 3 de marzo de 2026", "Del 3 al 21 de marzo de 2026", "Del 3 de marzo al 21 de abril de 2026"…). `{nota_final}` queda vacía (no se dibuja) salvo que el curso sea con notas, tenga "imprimir nota" y la nota exista.
-- **PDF**: hoja con proporción del molde y ancho de referencia A4 (842 pt apaisado / 595 pt vertical); fondo en JPEG calidad 0.92 para que pese poco.
+- **PDF**: hoja con proporción del molde y ancho de referencia A4 (842 pt apaisado / 595 pt vertical); cada página se dibuja a 300 ppp (lado largo 3508 px) y se guarda en JPEG calidad 0.95, para imprimir.
 - **ZIP**: partes de 150 PDFs, sin compresión (los PDF ya están comprimidos), nombres `certificados_<curso>_parteNdeM.zip`. Con más de una parte el navegador puede pedir permiso para "descargar varios archivos".
 - **QR** apunta a `{base_url}/c/{CODIGO}`; si falta `base_url` en ajustes usa la URL del sitio detectada desde el navegador.
 - **Colisión de código**: se reintenta hasta 10 veces (clave única).

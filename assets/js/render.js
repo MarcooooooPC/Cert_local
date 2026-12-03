@@ -44,12 +44,16 @@
     return Promise.all(['400', '700'].flatMap(w => ['Montserrat', '"Playfair Display"'].map(f => document.fonts.load(`${w} 20px ${f}`)))).catch(() => {});
   }
 
+  // opts.scale amplía el lienzo (impresión) sin cambiar el diseño.
   // opts.qr(codigo) → imagen/canvas dibujable; sin él se dibuja un cuadro de marcador.
   // Devuelve las cajas dibujadas [{i, x, y, w, h}] en píxeles del canvas (para arrastrar en el editor).
   function render(canvas, img, fields, vars, opts) {
     opts = opts || {};
-    const W = canvas.width = img.naturalWidth, H = canvas.height = img.naturalHeight;
+    const W = img.naturalWidth, H = img.naturalHeight, z = opts.scale || 1;
+    canvas.width = Math.round(W * z); canvas.height = Math.round(H * z);
     const ctx = canvas.getContext('2d');
+    ctx.scale(canvas.width / W, canvas.height / H); // todo se sigue calculando en px del molde
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, W, H);
     const k = W / (W >= H ? A4.land : A4.port); // px por pt
     const boxes = [];
@@ -59,7 +63,7 @@
         if (!vars.codigo && !opts.placeholderQr) return;
         const s = f.size_pt * k;
         const q = opts.qr && vars.codigo ? opts.qr(vars.codigo) : null;
-        if (q) ctx.drawImage(q, cx - s / 2, cy - s / 2, s, s);
+        if (q) { ctx.imageSmoothingEnabled = false; ctx.drawImage(q, cx - s / 2, cy - s / 2, s, s); ctx.imageSmoothingEnabled = true; } // módulos del QR con bordes duros
         else {
           ctx.fillStyle = '#fff'; ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
           ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(2, s / 30); ctx.strokeRect(cx - s / 2, cy - s / 2, s, s);
