@@ -2,6 +2,7 @@
 (function (g) {
   'use strict';
   const ZIP_PART = 150; // PDFs por ZIP, para no agotar la memoria del navegador
+  const PRINT_PX = 3508; // lado largo de un A4 a 300 ppp
   const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
   // Texto apto para nombre de archivo: sin acentos ni símbolos (lo usan PDF, ZIP y la plantilla Excel).
   const slug = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 50) || 'certificado';
@@ -29,7 +30,12 @@
     const imgs = await CertRender.loadImgs(defs.flatMap(p => p.fields), prefix, loadImg);
     const base = data.base_url; // la API siempre la envía (Ajustes o deducida por el servidor)
     const opts = { imgs, qr: c => qrCanvas(base + '/c/' + c) };
-    return { base, make: v => pages.map(p => { CertRender.render(p.cv, p.img, p.fields, v, opts); return p.cv; }) }; // un lienzo por página
+    // Un lienzo por página. print = true lo dibuja a 300 ppp (PDF); la vista en pantalla usa el tamaño del molde.
+    const make = (v, print) => pages.map(p => {
+      const scale = print ? Math.max(1, PRINT_PX / Math.max(p.img.naturalWidth, p.img.naturalHeight)) : 1;
+      CertRender.render(p.cv, p.img, p.fields, v, { ...opts, scale }); return p.cv;
+    });
+    return { base, make };
   }
 
   // Una hoja por página, cada una con el ancho A4 de referencia (842 pt apaisado / 595 pt vertical) y la proporción de su fondo.
@@ -38,7 +44,7 @@
     for (const cv of cvs) {
       const land = cv.width >= cv.height, pw = land ? 842 : 595, ph = pw * cv.height / cv.width, o = land ? 'l' : 'p';
       if (doc) doc.addPage([pw, ph], o); else doc = new g.jspdf.jsPDF({ orientation: o, unit: 'pt', format: [pw, ph] });
-      doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, ph);
+      doc.addImage(cv.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pw, ph);
     }
     return doc.output('arraybuffer');
   }
@@ -56,7 +62,7 @@
 
   async function downloadPdf(data, prefix, v) {
     const p = await preparador(data, prefix)(v);
-    save(new Blob([pdfBuffer(p.make(v))], { type: 'application/pdf' }), pdfName(v));
+    save(new Blob([pdfBuffer(p.make(v, true))], { type: 'application/pdf' }), pdfName(v));
   }
 
   // ZIP en partes de ZIP_PART. onProgress(hechos, total, parte, partes).
@@ -66,7 +72,7 @@
     for (let n = 0; n < parts; n++) {
       const zip = new g.JSZip();
       for (const v of items.slice(n * ZIP_PART, (n + 1) * ZIP_PART)) {
-        zip.file(pdfName(v), pdfBuffer((await prep(v)).make(v)));
+        zip.file(pdfName(v), pdfBuffer((await prep(v)).make(v, true)));
         onProgress?.(++done, items.length, n + 1, parts);
         await tick(); // deja pintar la barra de progreso
       }

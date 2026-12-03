@@ -35,7 +35,7 @@ const normTexto = f => { if (f.type === 'text') { f.weight ??= f.bold ? 700 : 40
 
 const MAX_PAG = 10; // igual que TPL_MAX_PAGINAS en el servidor
 
-// Abre un PDF una vez; png(n) convierte la página n en PNG (máx. ~7,5 MB).
+// Abre un PDF una vez; png(n) convierte la página n en imagen PNG o JPG (máx. ~7,5 MB).
 async function abrirPdf(file) {
   if (!window.pdfjsLib) await new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = '../assets/vendor/pdfjs/pdf.min.js'; s.onload = ok; s.onerror = () => no(new Error('No se pudo cargar el lector de PDF.')); document.head.append(s);
@@ -45,13 +45,15 @@ async function abrirPdf(file) {
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
   const png = async n => {
     const page = await pdf.getPage(n);
-    const w1 = page.getViewport({ scale: 1 }).width;
-    for (const target of [2400, 1600, 1100]) { // baja la resolución si el PNG supera ~7,5 MB
-      const vp = page.getViewport({ scale: target / w1 });
+    const v1 = page.getViewport({ scale: 1 }), largo = Math.max(v1.width, v1.height);
+    for (const target of [3508, 2400, 1600]) { // lado largo en px (3508 = A4 a 300 ppp); baja solo si supera ~7,5 MB
+      const vp = page.getViewport({ scale: target / largo });
       const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-      if (blob.size < 7.5 * 1024 * 1024 || target === 1100) return new File([blob], 'molde.png', { type: 'image/png' });
+      for (const [tipo, ext] of [['image/png', 'png'], ['image/jpeg', 'jpg']]) { // antes que perder resolución, JPEG de alta calidad
+        const blob = await new Promise(r => c.toBlob(r, tipo, 0.95));
+        if (blob.size < 7.5 * 1024 * 1024 || (target === 1600 && ext === 'jpg')) return new File([blob], 'molde.' + ext, { type: tipo });
+      }
     }
   };
   return { total: pdf.numPages, png };
