@@ -6,6 +6,7 @@
 const ENV_CLAVES = [
   'DB_DRIVER' => 'driver', 'DB_HOST' => 'host', 'DB_NAME' => 'name', 'DB_USER' => 'user', 'DB_PASS' => 'pass',
   'DB_SQLITE_PATH' => 'sqlite_path', 'APP_DEBUG' => 'debug', 'UPLOADS_DIR' => 'uploads_dir', 'BACKUPS_DIR' => 'backups_dir',
+  'GESTO_API_KEY' => 'gesto_key',
 ];
 
 // Lee KEY=VALUE. Líneas vacías y que empiezan con # se ignoran. Valor entre comillas dobles (admite \" \\ \n) o simples

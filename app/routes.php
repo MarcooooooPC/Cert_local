@@ -51,4 +51,5 @@ return [
   'mail_save' => ['MailController', true],
   'mail_test' => ['MailController', true],
   'public_cert' => ['PublicController', false],
+  'certs_by_doc' => ['PublicController', false], // servidor a servidor (Gesto): sin sesión ni CSRF; la acción exige POST y X-Api-Key
 ];

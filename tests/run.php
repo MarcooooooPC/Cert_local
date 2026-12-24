@@ -9,10 +9,10 @@ date_default_timezone_set('America/Lima');
 
 $tmp = sys_get_temp_dir() . '/cert_test_' . getmypid();
 @mkdir($tmp);
-$cfg = ['driver' => 'sqlite', 'sqlite_path' => "$tmp/t.sqlite", 'debug' => false, 'uploads_dir' => "$tmp/up", 'backups_dir' => "$tmp/bk"];
+$cfg = ['driver' => 'sqlite', 'sqlite_path' => "$tmp/t.sqlite", 'debug' => false, 'gesto_key' => 'clave-gesto-prueba', 'uploads_dir' => "$tmp/up", 'backups_dir' => "$tmp/bk"];
 if ($my = getenv('CERT_TEST_MYSQL')) {
   parse_str(str_replace(';', '&', $my), $m);
-  $cfg = ['driver' => 'mysql', 'host' => $m['host'] ?? '127.0.0.1', 'name' => $m['name'], 'user' => $m['user'], 'pass' => $m['pass'] ?? '', 'debug' => false, 'uploads_dir' => "$tmp/up", 'backups_dir' => "$tmp/bk"];
+  $cfg = ['driver' => 'mysql', 'host' => $m['host'] ?? '127.0.0.1', 'name' => $m['name'], 'user' => $m['user'], 'pass' => $m['pass'] ?? '', 'debug' => false, 'gesto_key' => 'clave-gesto-prueba', 'uploads_dir' => "$tmp/up", 'backups_dir' => "$tmp/bk"];
 }
 file_put_contents("$tmp/config.php", "<?php\nreturn " . var_export($cfg, true) . ";\n");
 $db = db_connect($cfg);
@@ -477,6 +477,24 @@ check('sin imprimir nota: nota_final no se devuelve', !isset($d['vars']['nota_fi
 check('revocado: solo estado, sin datos personales', $c === 200 && json_decode($b, true)['data'] === ['status' => 'revoked'] && !str_contains($b, 'Alumno'));
 check('código inexistente → 404', get('api/index.php?a=public_cert&code=AAAAAAAAAAAA')[0] === 404);
 check('código mal formado → 404 (sin consultar)', get('api/index.php?a=public_cert&code=%27%20OR%201%3D1')[0] === 404);
+// Gesto: certificados vigentes por documento (servidor a servidor, X-Api-Key)
+$gesto = function (?string $key, $body, bool $post = true) use ($port): array {
+  $ch = curl_init("http://127.0.0.1:$port/api/index.php?a=certs_by_doc");
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => 1, CURLOPT_HTTPHEADER => $key === null ? [] : ["X-Api-Key: $key"]]);
+  if ($post) curl_setopt_array($ch, [CURLOPT_POST => 1, CURLOPT_POSTFIELDS => json_encode($body)]);
+  $r = curl_exec($ch);
+  return [curl_getinfo($ch, CURLINFO_RESPONSE_CODE), json_decode($r, true)];
+};
+$gk = 'clave-gesto-prueba';
+check('gesto: sin clave → 401', $gesto(null, ['doc' => '80000002'])[0] === 401);
+check('gesto: clave incorrecta → 401', $gesto('otra', ['doc' => '80000002'])[0] === 401);
+check('gesto: GET con clave correcta → 405', $gesto($gk, null, false)[0] === 405);
+check('gesto: documento vacío o que no es texto → 422', $gesto($gk, ['doc' => ' '])[0] === 422 && $gesto($gk, ['doc' => 80000002])[0] === 422 && $gesto($gk, [])[0] === 422);
+[$c, $j] = $gesto($gk, ['doc' => '80000002']); $g = $j['data'] ?? null;
+check('gesto: certificado vigente con solo code, course, hours, issued_on', $c === 200 && $j['ok'] === true && count($g) === 1 && array_keys($g[0]) === ['code', 'course', 'hours', 'issued_on']
+  && $g[0]['code'] === $ok1 && is_string($g[0]['course']) && $g[0]['course'] !== '' && is_int($g[0]['hours']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $g[0]['issued_on']));
+check('gesto: certificado revocado no aparece', $gesto($gk, ['doc' => '80000001']) === [200, ['ok' => true, 'data' => []]]);
+check('gesto: documento inexistente → lista vacía', $gesto($gk, ['doc' => '99999999']) === [200, ['ok' => true, 'data' => []]]);
 [$c, $h, $b] = get('cert.php?code=' . $ok1);
 check('cert.php válido: 200, sello, sin datos personales en el HTML', $c === 200 && str_contains($b, 'Certificado válido') && !str_contains($b, 'Alumno 2') && !str_contains($b, '80000002'));
 check('cert.php: noindex, CSP sin scripts inline, OG', str_contains(strtolower($h), 'x-robots-tag: noindex') && str_contains($h, "script-src 'self'") && str_contains($b, 'og:title') && str_contains($b, 'content="noindex')
