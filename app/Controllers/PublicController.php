@@ -8,6 +8,17 @@ function action_public_cert(array $in): void {
   out($r);
 }
 
+// Gesto (servidor a servidor): certificados vigentes de un documento. El documento va en el cuerpo, nunca en la URL.
+function action_certs_by_doc(array $in): void {
+  if (!public_rate_ok()) fail('Demasiadas consultas. Espera un minuto.', 429);
+  $key = (string)(cfg()['gesto_key'] ?? '');
+  if ($key === '' || !hash_equals($key, (string)($_SERVER['HTTP_X_API_KEY'] ?? ''))) fail('No autorizado.', 401);
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Método no permitido.', 405);
+  $doc = json_in()['doc'] ?? null;
+  if (!is_string($doc) || ($doc = norm_doc($doc)) === '') fail('Documento no válido.', 422);
+  out(certs_por_doc(db(), $doc));
+}
+
 // Página de inicio: caja para escribir el código.
 function page_home(): void {
   security_headers();

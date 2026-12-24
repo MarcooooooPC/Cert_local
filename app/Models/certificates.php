@@ -135,6 +135,17 @@ function cert_publico(PDO $db, string $code): ?array {
   return $out;
 }
 
+// Certificados vigentes de un documento, más recientes primero. Solo código, curso, horas y fecha (sin datos personales).
+// Curso y horas tal como se emitieron (vars_json); si faltan, los del curso.
+function certs_por_doc(PDO $db, string $doc): array {
+  $s = $db->prepare("SELECT x.code, x.issued_at, x.vars_json, c.name, c.hours FROM certificates x JOIN participants p ON p.id = x.participant_id JOIN courses c ON c.id = x.course_id WHERE p.doc_id = ? AND x.status = 'valid' ORDER BY x.issued_at DESC, x.id DESC");
+  $s->execute([$doc]);
+  return array_map(function ($r) {
+    $v = json_decode((string)$r['vars_json'], true) ?: [];
+    return ['code' => $r['code'], 'course' => $v['curso'] ?? $r['name'], 'hours' => (int)($v['horas'] ?? $r['hours']), 'issued_on' => substr($r['issued_at'], 0, 10)];
+  }, $s->fetchAll());
+}
+
 // Límite de consultas públicas: 300 por minuto por IP (cada visita cuenta 2: página + API; aguanta un aula con la misma IP).
 const PUBLIC_RATE = 300;
 function public_rate_ok(): bool { return throttle_hit('pub:' . client_ip(), PUBLIC_RATE, 60); }
