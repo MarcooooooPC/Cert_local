@@ -1,0 +1,44 @@
+# Solo desarrollo local (http://cert.local:8090). Hostinger no usa Docker. Guía: LEEME_DOCKER.md
+name: cert
+services:
+  web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM php:8.3-apache
+        RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libwebp-dev \
+          && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+          && docker-php-ext-install -j"$(nproc)" pdo_mysql zip gd \
+          && a2enmod rewrite headers && rm -rf /var/lib/apt/lists/*
+        # Holgado para moldes (8 MB) y respaldos ZIP. Apache escribe con el uid del dueño de la carpeta en Linux/WSL.
+        RUN printf 'upload_max_filesize=64M\npost_max_size=64M\nmemory_limit=256M\n' > /usr/local/etc/php/conf.d/cert.ini \
+          && usermod -o -u 1000 www-data
+    ports:
+      - '127.0.0.1:8090:80'
+    environment: # tienen prioridad sobre el .env, que sigue sirviendo para MAMP
+      DB_DRIVER: mysql
+      DB_HOST: mysql
+      DB_NAME: certificados_local
+      DB_USER: cert
+      DB_PASS: cert
+    volumes:
+      - '.:/var/www/html'
+    depends_on:
+      mysql:
+        condition: service_healthy
+  mysql: # sin puerto publicado: no choca con MAMP ni con Gesto
+    image: 'mysql:8.0'
+    environment:
+      MYSQL_ROOT_PASSWORD: cert
+      MYSQL_DATABASE: certificados_local
+      MYSQL_USER: cert
+      MYSQL_PASSWORD: cert
+    volumes:
+      - 'mysql:/var/lib/mysql'
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h127.0.0.1', '-ucert', '-pcert']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+volumes:
+  mysql:

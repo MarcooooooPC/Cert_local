@@ -14,7 +14,7 @@ RewriteRule ^uploads/(?!(templates/[^/]+\.(png|jpe?g)|fonts/[^/]+\.(woff2?|ttf|o
 
 # 3. Archivos ocultos (.htaccess, .git…), salvo /.well-known/ (validación del SSL), y de texto con datos.
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
-RewriteRule \.(md|sql|log|sqlite|sh|bak|old|orig|swp|dist|ini|lock|json)$ - [F,L,NC]
+RewriteRule \.(md|sql|log|sqlite|sh|bak|old|orig|swp|dist|ini|lock|json|ya?ml)$ - [F,L,NC]
 
 # 4. Enlace público del certificado: /c/CODIGO → cert.php
 RewriteRule ^c/([A-Za-z0-9]{1,20})/?$ cert.php?code=$1 [L,QSA]
